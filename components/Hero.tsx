@@ -1,14 +1,47 @@
 "use client";
 
 import { useState } from "react";
-import { money, restaurant, whatsappLink } from "../config/restaurant";
-import { heroReel } from "../data/menu";
+import { money, whatsappLink } from "../lib/format";
+import type { Category, MenuItem, RestaurantSettings } from "../lib/types";
 
-export default function Hero() {
+type HeroSlide = {
+  id: string;
+  name: string;
+  category: string;
+  price: number | null;
+  image: string;
+  video: string;
+};
+
+export default function Hero({
+  settings,
+  items,
+  categories,
+}: {
+  settings: RestaurantSettings;
+  items: MenuItem[];
+  categories: Category[];
+}) {
   const [index, setIndex] = useState(0);
   const [failures, setFailures] = useState(0);
-  const slide = heroReel[index];
+  const categoryName = new Map(categories.map((c) => [c.id, c.name]));
 
+  // Pehle bari spread, phir har dish ka video ek ek karke
+  const heroReel: HeroSlide[] = [
+    { id: "spread", name: "Bari Food Spread", category: "Feast", price: null, image: "/images/hero.jpg", video: "/images/hero-spread.mp4" },
+    ...items
+      .filter((m) => m.video)
+      .map((m) => ({
+        id: m.id,
+        name: m.name,
+        category: categoryName.get(m.category_id) ?? "",
+        price: m.discount_price ?? m.price,
+        image: m.image,
+        video: m.video as string,
+      })),
+  ];
+
+  const slide = heroReel[Math.min(index, heroReel.length - 1)];
   const next = () => setIndex((i) => (i + 1) % heroReel.length);
 
   // Agar video file na mile to agli slide par chala jaye (infinite loop se bachne ke liye guard)
@@ -31,17 +64,15 @@ export default function Hero() {
           <div className="animate-fade-up flex items-center gap-4 text-xs tracking-[0.35em] text-gold">
             <span className="font-mono">01</span>
             <span className="h-px w-14 bg-gold" />
-            <span>MULTI-CUISINE RESTAURANT · {restaurant.city.toUpperCase()}</span>
+            <span>MULTI-CUISINE RESTAURANT · {settings.city.toUpperCase()}</span>
           </div>
 
           <h1 className="animate-fade-up delay-1 mt-8 font-display text-[4.2rem] font-bold leading-[0.92] md:text-[7.5rem]">
-            Har zaiqa.
-            <br />
-            <span className="italic text-gold">Ek hi</span> safar.
+            {settings.tagline}
           </h1>
 
           <p className="animate-fade-up delay-2 mt-8 max-w-xl text-lg leading-relaxed text-muted">
-            Burgers se Biryani tak, BBQ se Karahi tak. Taaza ingredients, asli masalon aur tez delivery, sab ek hi jagah.
+            {settings.hero_description}
           </p>
 
           <div className="animate-fade-up delay-2 mt-10 flex flex-wrap gap-4">
@@ -49,7 +80,7 @@ export default function Hero() {
               MENU DEKHEIN
             </a>
             <a
-              href={whatsappLink("Assalam o Alaikum, mujhe order karna hai.")}
+              href={whatsappLink(settings.whatsapp, "Assalam o Alaikum, mujhe order karna hai.")}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded-full border border-white/25 px-9 py-4 text-xs tracking-[0.25em] transition hover:border-gold hover:text-gold"
@@ -59,7 +90,7 @@ export default function Hero() {
           </div>
 
           <div className="animate-fade-up delay-3 mt-16 grid max-w-md grid-cols-3 border-t border-white/10 pt-8">
-            {restaurant.stats.map((stat) => (
+            {settings.stats.map((stat) => (
               <div key={stat.label}>
                 <div className="font-display text-3xl font-bold text-gold md:text-4xl">{stat.value}</div>
                 <div className="mt-2 text-[10px] tracking-[0.3em] text-muted">{stat.label.toUpperCase()}</div>
@@ -90,7 +121,7 @@ export default function Hero() {
             <div className="absolute -bottom-6 -left-6 rounded-2xl border border-gold/30 bg-surface/90 px-6 py-4 shadow-2xl backdrop-blur">
               <div className="text-[10px] tracking-[0.3em] text-gold">
                 {slide.category.toUpperCase()}
-                {slide.price !== null && <span className="ml-2 text-muted">{money(slide.price)}</span>}
+                {slide.price !== null && <span className="ml-2 text-muted">{money(slide.price, settings.currency_symbol)}</span>}
               </div>
               <div className="mt-1 font-display text-xl font-semibold">{slide.name}</div>
             </div>

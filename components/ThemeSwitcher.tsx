@@ -24,8 +24,11 @@ export default function ThemeSwitcher() {
 
   useEffect(() => {
     try {
+      /* eslint-disable react-hooks/set-state-in-effect -- initial values
+         must come from localStorage, which is only available client-side */
       setMode((localStorage.getItem(LS_MODE) as Mode) || "dark");
       setAccent((localStorage.getItem(LS_ACCENT) as Accent) || "gold");
+      /* eslint-enable react-hooks/set-state-in-effect */
     } catch {}
     setMounted(true);
   }, []);
@@ -40,6 +43,8 @@ export default function ThemeSwitcher() {
 
   const applyAccent = (a: Accent) => {
     setAccent(a);
+    /* eslint-disable-next-line react-hooks/immutability -- theme switching
+       is exactly the DOM mutation case this rule doesn't model */
     document.documentElement.dataset.accent = a;
     try {
       localStorage.setItem(LS_ACCENT, a);

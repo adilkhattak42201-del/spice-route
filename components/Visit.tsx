@@ -1,4 +1,5 @@
-import { money, restaurant } from "../config/restaurant";
+import { money } from "../lib/format";
+import type { RestaurantSettings } from "../lib/types";
 
 function Info({ label, value }: { label: string; value: string }) {
   return (
@@ -9,8 +10,8 @@ function Info({ label, value }: { label: string; value: string }) {
   );
 }
 
-export default function Visit() {
-  const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(restaurant.address)}&output=embed`;
+export default function Visit({ settings }: { settings: RestaurantSettings }) {
+  const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(settings.address)}&output=embed`;
 
   return (
     <>
@@ -25,13 +26,13 @@ export default function Visit() {
             <h2 className="mt-6 font-display text-5xl font-bold md:text-6xl">Humein milein</h2>
 
             <dl className="mt-12 space-y-6">
-              <Info label="Address" value={restaurant.address} />
-              <Info label="Hours" value={restaurant.hours} />
-              <Info label="Phone" value={restaurant.phone} />
-              <Info label="Email" value={restaurant.email} />
+              <Info label="Address" value={settings.address} />
+              <Info label="Hours" value={settings.hours} />
+              <Info label="Phone" value={settings.phone} />
+              <Info label="Email" value={settings.email} />
               <Info
                 label="Delivery"
-                value={`${money(restaurant.deliveryCharge)} charge · ${money(restaurant.freeDeliveryAbove)} se upar free`}
+                value={`${money(settings.delivery_charge, settings.currency_symbol)} charge · ${money(settings.free_delivery_above, settings.currency_symbol)} se upar free`}
               />
             </dl>
           </div>
@@ -47,11 +48,8 @@ export default function Visit() {
 
       <footer className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-6 py-10 text-xs tracking-widest text-muted md:flex-row md:px-10">
-          <span className="font-display text-lg font-bold tracking-[0.3em] text-gold">
-            {restaurant.name.toUpperCase()}
-          </span>
-          <span>© 2026 {restaurant.name}. Sab huqooq mehfooz hain.</span>
-          <span>{restaurant.tagline}</span>
+          <span>{settings.name.toUpperCase()}</span>
+          <span>{settings.tagline}</span>
         </div>
       </footer>
     </>

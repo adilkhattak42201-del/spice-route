@@ -1,9 +1,9 @@
-import { whatsappLink } from "../config/restaurant";
+import { whatsappLink } from "../lib/format";
 
-export default function WhatsAppButton() {
+export default function WhatsAppButton({ number }: { number: string }) {
   return (
     <a
-      href={whatsappLink("Assalam o Alaikum, mujhe order karna hai.")}
+      href={whatsappLink(number, "Assalam o Alaikum, mujhe order karna hai.")}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="WhatsApp par order karein"

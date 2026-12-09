@@ -1,17 +1,17 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { categories, menu, type Category, type MenuItem } from "../data/menu";
-import { money, whatsappLink } from "../config/restaurant";
+import { money, whatsappLink } from "../lib/format";
+import type { Category, MenuItem, RestaurantSettings } from "../lib/types";
 
-type Filter = "All" | "Featured" | Category;
-const filters: Filter[] = ["All", "Featured", ...categories];
+type Filter = "All" | "Featured" | string;
 
-function DishCard({ item }: { item: MenuItem }) {
+function DishCard({ item, categoryName, settings }: { item: MenuItem; categoryName: string; settings: RestaurantSettings }) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const off = item.discountPrice
-    ? Math.round((1 - item.discountPrice / item.price) * 100)
-    : 0;
+  const off =
+    item.discount_price && item.price > 0
+      ? Math.round((1 - item.discount_price / item.price) * 100)
+      : 0;
 
   const play = () => {
     void videoRef.current?.play().catch(() => {});
@@ -54,7 +54,7 @@ function DishCard({ item }: { item: MenuItem }) {
         )}
         <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-surface/70 via-transparent to-transparent" />
         <div className="absolute left-4 top-4 flex gap-2">
-          {item.bestSeller && (
+          {item.best_seller && (
             <span className="rounded-full bg-gold px-3 py-1 text-[10px] font-bold tracking-widest text-black">
               BEST SELLER
             </span>
@@ -68,23 +68,23 @@ function DishCard({ item }: { item: MenuItem }) {
       </div>
 
       <div className="flex flex-1 flex-col p-6">
-        <p className="text-[11px] tracking-[0.25em] text-gold">{item.category.toUpperCase()}</p>
+        <p className="text-[11px] tracking-[0.25em] text-gold">{categoryName.toUpperCase()}</p>
         <h3 className="mt-2 font-display text-2xl font-semibold">{item.name}</h3>
         <p className="mt-2 text-sm leading-relaxed text-muted">{item.description}</p>
 
         <div className="mt-auto flex items-end justify-between pt-6">
           <div>
-            {item.discountPrice ? (
+            {item.discount_price ? (
               <>
-                <span className="block text-xs text-muted line-through">{money(item.price)}</span>
-                <span className="text-xl font-semibold text-gold">{money(item.discountPrice)}</span>
+                <span className="block text-xs text-muted line-through">{money(item.price, settings.currency_symbol)}</span>
+                <span className="text-xl font-semibold text-gold">{money(item.discount_price, settings.currency_symbol)}</span>
               </>
             ) : (
-              <span className="text-xl font-semibold text-gold">{money(item.price)}</span>
+              <span className="text-xl font-semibold text-gold">{money(item.price, settings.currency_symbol)}</span>
             )}
           </div>
           <a
-            href={whatsappLink(`Assalam o Alaikum, mujhe ${item.name} order karna hai.`)}
+            href={whatsappLink(settings.whatsapp, `Assalam o Alaikum, mujhe ${item.name} order karna hai.`)}
             target="_blank"
             rel="noopener noreferrer"
             className="rounded-full border border-gold px-4 py-2 text-[11px] font-semibold tracking-widest text-gold transition hover:bg-gold hover:text-black"
@@ -97,20 +97,37 @@ function DishCard({ item }: { item: MenuItem }) {
   );
 }
 
-export default function Menu() {
+export default function Menu({
+  items,
+  categories,
+  settings,
+}: {
+  items: MenuItem[];
+  categories: Category[];
+  settings: RestaurantSettings;
+}) {
   const [active, setActive] = useState<Filter>("All");
   const [query, setQuery] = useState("");
 
-  const items = useMemo(() => {
+  const categoryName = useMemo(
+    () => new Map(categories.map((c) => [c.id, c.name])),
+    [categories],
+  );
+  const filters: Filter[] = ["All", "Featured", ...categories.map((c) => c.name)];
+
+  const items2 = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return menu.filter((item) => {
-      const matchesFilter =
-        active === "All" ||
-        (active === "Featured" ? item.featured === true : item.category === active);
-      const matchesQuery = (item.name + " " + item.description).toLowerCase().includes(q);
-      return matchesFilter && matchesQuery;
-    });
-  }, [active, query]);
+    return items
+      .filter((item) => item.available)
+      .filter((item) => {
+        const catName = categoryName.get(item.category_id) ?? "";
+        const matchesFilter =
+          active === "All" ||
+          (active === "Featured" ? item.featured === true : catName === active);
+        const matchesQuery = (item.name + " " + item.description).toLowerCase().includes(q);
+        return matchesFilter && matchesQuery;
+      });
+  }, [items, active, query, categoryName]);
 
   return (
     <section id="menu" className="mx-auto max-w-7xl px-6 py-32 md:px-10">
@@ -150,10 +167,10 @@ export default function Menu() {
         ))}
       </div>
 
-      {items.length > 0 ? (
+      {items2.length > 0 ? (
         <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {items.map((item) => (
-            <DishCard key={item.id} item={item} />
+          {items2.map((item) => (
+            <DishCard key={item.id} item={item} categoryName={categoryName.get(item.category_id) ?? ""} settings={settings} />
           ))}
         </div>
       ) : (
