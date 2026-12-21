@@ -39,3 +39,27 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# playwright
+/test-results
+/playwright-report
+
+.vercel
+
+# --- safe-upload additions (explicit) ---
+# env files
+.env
+.env.*
+.env.local
+
+# dependencies / build / deploy
+node_modules/
+.next/
+.vercel/
+
+# keys & certificates
+*.pem
+*.key
+
+# raw local screenshots (may contain customer data) - only docs/screenshots/ is for upload
+/images/
